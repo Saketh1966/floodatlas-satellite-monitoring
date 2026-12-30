@@ -1,0 +1,233 @@
+{
+  "project": "FloodAtlas",
+  "subset_disclaimer": "Bounded event-held-out Sen1Floods11 subset; metrics apply strictly to Bolivia + Spain held-out events (N=30 chips), not full 446-chip benchmark.",
+  "hardware_mode": "CPU",
+  "training_metadata": {
+    "seed": 42,
+    "train_chips": 60,
+    "val_chips": 24,
+    "train_tiles_256": 229,
+    "val_tiles_256": 95,
+    "s1_threshold": {
+      "vh_threshold_db": -24.0,
+      "best_val_iou": 0.3997
+    },
+    "unet": {
+      "train_seconds": 167.99,
+      "best_val_iou": 0.5236,
+      "frozen_threshold": 0.6,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.6715,
+          "val_iou_05": 0.3763
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.6129,
+          "val_iou_05": 0.4834
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.5555,
+          "val_iou_05": 0.4396
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.5294,
+          "val_iou_05": 0.4831
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.4871,
+          "val_iou_05": 0.4254
+        },
+        {
+          "epoch": 6,
+          "train_loss": 0.4534,
+          "val_iou_05": 0.467
+        },
+        {
+          "epoch": 7,
+          "train_loss": 0.4214,
+          "val_iou_05": 0.473
+        },
+        {
+          "epoch": 8,
+          "train_loss": 0.3917,
+          "val_iou_05": 0.4258
+        }
+      ]
+    },
+    "deeplab": {
+      "train_seconds": 105.84,
+      "best_val_iou": 0.0,
+      "frozen_threshold": 0.35,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.5978,
+          "val_iou_05": 0.0
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.4267,
+          "val_iou_05": 0.0
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.3695,
+          "val_iou_05": 0.0
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.3858,
+          "val_iou_05": 0.0
+        }
+      ]
+    }
+  },
+  "models": {
+    "s1_threshold": {
+      "model_name": "s1_threshold",
+      "threshold": 0.5,
+      "chips_evaluated": 30,
+      "iou": 0.606,
+      "dice": 0.7547,
+      "precision": 0.8271,
+      "recall": 0.694,
+      "perm_water_fp_rate": 0.1491,
+      "jrc_nonflood_pixels": 14591,
+      "jrc_nonflood_fp_pixels": 2175,
+      "total_true_area_km2": 89.77,
+      "total_pred_area_km2": 73.49,
+      "mean_abs_area_error_km2_per_chip": 0.852,
+      "p50_latency_ms_per_chip": 7.09,
+      "p95_latency_ms_per_chip": 8.24,
+      "by_event": {
+        "Bolivia": {
+          "chips": 15,
+          "iou": 0.5,
+          "dice": 0.6667,
+          "precision": 0.8783,
+          "recall": 0.5372,
+          "perm_water_fp_rate": 0.0953,
+          "jrc_nonflood_pixels": 8885,
+          "jrc_nonflood_fp_pixels": 847,
+          "true_area_km2": 43.557,
+          "pred_area_km2": 26.648,
+          "mean_abs_area_error_km2": 1.144,
+          "mean_latency_ms_per_chip": 7.21
+        },
+        "Spain": {
+          "chips": 15,
+          "iou": 0.679,
+          "dice": 0.8088,
+          "precision": 0.8034,
+          "recall": 0.8143,
+          "perm_water_fp_rate": 0.2327,
+          "jrc_nonflood_pixels": 5706,
+          "jrc_nonflood_fp_pixels": 1328,
+          "true_area_km2": 46.213,
+          "pred_area_km2": 46.842,
+          "mean_abs_area_error_km2": 0.561,
+          "mean_latency_ms_per_chip": 7.16
+        }
+      }
+    },
+    "unet": {
+      "model_name": "unet",
+      "threshold": 0.6,
+      "chips_evaluated": 30,
+      "iou": 0.7105,
+      "dice": 0.8308,
+      "precision": 0.8542,
+      "recall": 0.8086,
+      "perm_water_fp_rate": 0.4359,
+      "jrc_nonflood_pixels": 14591,
+      "jrc_nonflood_fp_pixels": 6360,
+      "total_true_area_km2": 89.77,
+      "total_pred_area_km2": 83.763,
+      "mean_abs_area_error_km2_per_chip": 0.508,
+      "p50_latency_ms_per_chip": 107.35,
+      "p95_latency_ms_per_chip": 129.81,
+      "by_event": {
+        "Bolivia": {
+          "chips": 15,
+          "iou": 0.6571,
+          "dice": 0.7931,
+          "precision": 0.8949,
+          "recall": 0.712,
+          "perm_water_fp_rate": 0.1863,
+          "jrc_nonflood_pixels": 8885,
+          "jrc_nonflood_fp_pixels": 1655,
+          "true_area_km2": 43.557,
+          "pred_area_km2": 34.662,
+          "mean_abs_area_error_km2": 0.696,
+          "mean_latency_ms_per_chip": 112.33
+        },
+        "Spain": {
+          "chips": 15,
+          "iou": 0.7482,
+          "dice": 0.856,
+          "precision": 0.8308,
+          "recall": 0.8828,
+          "perm_water_fp_rate": 0.8246,
+          "jrc_nonflood_pixels": 5706,
+          "jrc_nonflood_fp_pixels": 4705,
+          "true_area_km2": 46.213,
+          "pred_area_km2": 49.101,
+          "mean_abs_area_error_km2": 0.321,
+          "mean_latency_ms_per_chip": 107.07
+        }
+      }
+    },
+    "deeplab": {
+      "model_name": "deeplab",
+      "threshold": 0.35,
+      "chips_evaluated": 30,
+      "iou": 0.0,
+      "dice": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "perm_water_fp_rate": 0.0,
+      "jrc_nonflood_pixels": 14591,
+      "jrc_nonflood_fp_pixels": 0,
+      "total_true_area_km2": 89.77,
+      "total_pred_area_km2": 0.0,
+      "mean_abs_area_error_km2_per_chip": 2.992,
+      "p50_latency_ms_per_chip": 94.82,
+      "p95_latency_ms_per_chip": 101.38,
+      "by_event": {
+        "Bolivia": {
+          "chips": 15,
+          "iou": 0.0,
+          "dice": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "perm_water_fp_rate": 0.0,
+          "jrc_nonflood_pixels": 8885,
+          "jrc_nonflood_fp_pixels": 0,
+          "true_area_km2": 43.557,
+          "pred_area_km2": 0.0,
+          "mean_abs_area_error_km2": 2.904,
+          "mean_latency_ms_per_chip": 98.87
+        },
+        "Spain": {
+          "chips": 15,
+          "iou": 0.0,
+          "dice": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "perm_water_fp_rate": 0.0,
+          "jrc_nonflood_pixels": 5706,
+          "jrc_nonflood_fp_pixels": 0,
+          "true_area_km2": 46.213,
+          "pred_area_km2": 0.0,
+          "mean_abs_area_error_km2": 3.081,
+          "mean_latency_ms_per_chip": 95.86
+        }
+      }
+    }
+  }
+}

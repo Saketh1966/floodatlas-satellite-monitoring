@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FloodAtlas — Satellite Flood Monitoring</title>
+  <style>
+    :root {
+      --bg: #081018; --panel: #101b27; --panel-alt: #162436; --border: #253952;
+      --text: #e6eef7; --muted: #8ea6c4; --accent: #22d3ee; --ok: #34d399; --warn: #fbbf24; --danger: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+    .banner { background: #2c1e09; border-bottom: 1px solid #92400e; color: #fde68a; padding: 8px 24px; font-size: 13px; display: flex; justify-content: space-between; }
+    header { padding: 16px 24px; background: var(--panel); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    header h1 { margin: 0; font-size: 20px; }
+    .sub { color: var(--muted); font-size: 13px; }
+    main { padding: 20px 24px; max-width: 1480px; margin: 0 auto; display: grid; gap: 18px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .kpi-label { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .map-layout { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; }
+    @media (max-width: 1080px) { .map-layout { grid-template-columns: 1fr; } }
+    h2 { margin: 0 0 12px; font-size: 15px; color: #cbd5e1; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    select, button, input { background: var(--panel-alt); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 13px; }
+    button { cursor: pointer; font-weight: 600; }
+    button.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .viewport { position: relative; width: 100%; height: 470px; background: #050a10; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .viewport img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+    .grid-overlay { position: absolute; inset: 0; pointer-events: none; border: 1px dashed rgba(56, 189, 248, 0.25); }
+    .coord-tag { position: absolute; bottom: 8px; left: 10px; background: rgba(8, 16, 24, 0.85); padding: 4px 9px; border-radius: 6px; font-size: 11.5px; color: #cbd5e1; border: 1px solid var(--border); }
+    .layer-toggles { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0; font-size: 12.5px; }
+    .layer-toggles label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 11.5px; text-transform: uppercase; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .b-pending { background: rgba(251, 191, 36, 0.2); color: #fde68a; }
+    .b-confirmed_flood { background: rgba(52, 211, 153, 0.2); color: #6ee7b7; }
+    .b-perm_water_artifact { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; }
+    .scroll-box { max-height: 290px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <span><strong>RESEARCH PROTOTYPE ONLY:</strong> Sen1Floods11 Sentinel-1 tiled inference and equal-area estimates (EPSG:6933). Not for emergency dispatch or navigation.</span>
+    <span id="status-pill">Loading...</span>
+  </div>
+
+  <header>
+    <div>
+      <h1>FloodAtlas — Satellite Flood Segmentation &amp; Geo-Provenance Console</h1>
+      <div class="sub">Sen1Floods11 Bounded Event-Held-Out Subset | WGS84 (`EPSG:4326`) -> Cylindrical Equal Area (`EPSG:6933`)</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <select id="chip-select"></select>
+      <select id="model-select">
+        <option value="unet">Compact U-Net (PyTorch)</option>
+        <option value="deeplab">DeepLabV3-MobileNetV3</option>
+        <option value="s1_threshold">S1 VH Threshold Baseline</option>
+      </select>
+      <button class="primary" id="btn-infer">Run Tiled Inference</button>
+      <button id="btn-export-geojson">Export GeoJSON</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Event-Grouped Subset</div>
+        <div class="kpi-val" id="kpi-chips">—</div>
+        <div class="kpi-sub" id="kpi-leak">Event &amp; spatial overlap = 0</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Selected Chip IoU / Dice</div>
+        <div class="kpi-val" id="kpi-iou">—</div>
+        <div class="kpi-sub" id="kpi-latency">CPU tiled inference latency</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Projected Flood Area (EPSG:6933)</div>
+        <div class="kpi-val" id="kpi-area">—</div>
+        <div class="kpi-sub" id="kpi-area-err">Predicted vs Truth (km^2)</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Entropy Uncertainty &amp; JRC FP</div>
+        <div class="kpi-val" id="kpi-unc">—</div>
+        <div class="kpi-sub" id="kpi-geojson">GeoJSON polygons ready</div>
+      </div>
+    </section>
+
+    <section class="map-layout">
+      <div class="card">
+        <h2>Interactive Geospatial Layer Viewer (512x512 Sentinel-1 Scene)</h2>
+        <div class="layer-toggles">
+          <label><input type="checkbox" id="chk-sar" checked /> S1 SAR (VV/VH)</label>
+          <label><input type="checkbox" id="chk-pred" checked /> Predicted Flood (Cyan)</label>
+          <label><input type="checkbox" id="chk-unc" /> Uncertainty Entropy (Amber)</label>
+          <label><input type="checkbox" id="chk-gt" /> Ground Truth (Green)</label>
+          <label><input type="checkbox" id="chk-jrc" /> JRC Perm Water (Purple)</label>
+        </div>
+        <div class="viewport" id="map-viewport">
+          <img id="img-sar" alt="S1 SAR" />
+          <img id="img-jrc" style="display:none;" alt="JRC Permanent Water" />
+          <img id="img-gt" style="display:none;" alt="Ground Truth" />
+          <img id="img-pred" alt="Predicted Flood" />
+          <img id="img-unc" style="display:none;" alt="Uncertainty Map" />
+          <div class="grid-overlay"></div>
+          <div class="coord-tag" id="coord-readout">Bounds: —</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Provenance, Region Summary &amp; Review Queue</h2>
+        <div id="provenance-box" style="font-size:12.5px;background:var(--panel-alt);padding:10px;border-radius:8px;border:1px solid var(--border);margin-bottom:12px;">
+          Select a held-out chip and run tiled inference.
+        </div>
+        <div class="scroll-box">
+          <table>
+            <thead>
+              <tr><th>Chip (Split)</th><th>True Flood km^2</th><th>Review</th><th>Action</th></tr>
+            </thead>
+            <tbody id="queue-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Event-Held-Out Test Benchmark (Unseen Bolivia &amp; Spain Events, N=30 Chips, CPU)</h2>
+      <table>
+        <thead>
+          <tr><th>Model</th><th>IoU</th><th>Dice</th><th>Precision</th><th>Recall</th><th>Perm-Water FP</th><th>Mean Area Error / Chip</th><th>Latency p50 / p95</th></tr>
+        </thead>
+        <tbody id="bench-body"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

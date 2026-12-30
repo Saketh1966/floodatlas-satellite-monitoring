@@ -1,0 +1,27 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Raw & processed GeoTIFFs, checkpoints, SQLite DBs & caches
+data/raw/
+data/processed/
+*.tif
+*.tiff
+*.db*
+*.sqlite*
+*.pt
+*.pth
+artifacts/
+logs/
+
+# Keep checked-in benchmark/evidence reports & UI screenshots
+!reports/
+!reports/**
+
+.env
+.env.local
+*.key
+*.pem

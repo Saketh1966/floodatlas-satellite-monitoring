@@ -1,0 +1,32 @@
+seed: 42
+
+dataset:
+  name: "Sen1Floods11 v1.1 (Bounded Event-Grouped Hand-Labeled Subset)"
+  repo_url: "https://github.com/cloudtostreet/Sen1Floods11"
+  bucket_base_url: "https://storage.googleapis.com/sen1floods11/v1.1"
+  license_note: "Copernicus Sentinel-1 open data; Cloud to Street Sen1Floods11 STAC metadata marks license='proprietary' (research/non-commercial citation required: Bonafilia et al., CVPRW 2020). Raw GeoTIFFs kept locally only."
+  crs_storage: "EPSG:4326"
+  crs_equal_area: "EPSG:6933"
+
+subset:
+  # Strictly disjoint flood events across train / validation / final held-out test
+  train_events:
+    India: 15
+    USA: 15
+    Ghana: 15
+    Paraguay: 15
+  validation_events:
+    Pakistan: 12
+    Nigeria: 12
+  test_events:
+    Bolivia: 15
+    Spain: 15
+
+training:
+  tile_size: 256
+  batch_size: 12
+  unet_epochs: 8
+  deeplab_epochs: 4
+  learning_rate: 0.0015
+  val_threshold_grid: [0.35, 0.40, 0.45, 0.50, 0.55, 0.60]
+  s1_vh_threshold_grid: [-24.0, -22.5, -21.0, -19.5, -18.0, -16.5]

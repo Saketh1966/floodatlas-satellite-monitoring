@@ -1,0 +1,32 @@
+FloodAtlas — Verification & Test Execution Log
+Date: 2026-12-30
+Python: 3.12.1 (.venv)
+
+1. Static Lint Check
+Command: .\.venv\Scripts\ruff.exe check source tests scripts
+Exit Code: 0
+Result: All checks passed! (0 errors)
+
+2. Unit, Geo-Projection, Masking, Spatial Leakage & API Suite
+Command: .\.venv\Scripts\pytest.exe -v
+Exit Code: 0
+Timing: 21.75s
+Passed: 3 / 3 (Failed: 0, Skipped: 0)
+Tests:
+- tests/test_floodatlas.py::test_equal_area_projection_and_polygonize PASSED
+- tests/test_floodatlas.py::test_invalid_empty_tiles_and_overlap_leakage_rejected PASSED
+- tests/test_floodatlas.py::test_end_to_end_training_inference_geojson_and_review_api PASSED
+
+3. Live Server + Playwright Geospatial Viewer Check
+Command: .\.venv\Scripts\python.exe scripts\smoke_e2e.py
+Exit Code: 0
+Timing: 17s
+Result:
+- Headless Chrome UI verified on held-out Sen1Floods11 test scene: 0 console/page errors, bench_rows=3, iou=0.969 / dice=0.984, pred_area=16.41 km^2
+- Screenshot saved: reports/ui_dashboard.png
+
+4. Subset Ingestion, CPU Training & Event-Held-Out Benchmark
+Commands:
+- .\.venv\Scripts\python.exe scripts\ingest.py -> Exit Code 0 (114/114 chips, 0 event/spatial overlap)
+- .\.venv\Scripts\python.exe scripts\train.py -> Exit Code 0 (229 train tiles / 95 val tiles; U-Net 167.99s, DeepLab 105.84s on CPU)
+- .\.venv\Scripts\python.exe scripts\benchmark.py -> Exit Code 0 (Bolivia+Spain 30 chips: U-Net IoU=0.7105 vs S1 threshold 0.6060)
