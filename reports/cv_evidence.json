@@ -1,0 +1,41 @@
+{
+  "project_id": "03",
+  "project_title": "FloodAtlas — Satellite Flood Monitoring",
+  "status": "COMPLETE",
+  "repo_url": "https://github.com/Saketh1966/floodatlas-satellite-monitoring",
+  "visibility": "private",
+  "implementation_commit_hash": "75066c4a8b76c931416f829bcb2fb88c05a6568e",
+  "date": "2026-12-30",
+  "one_line_overview": "End-to-end GeoTIFF ingestion, event-disjoint U-Net vs Sentinel-1 thresholding evaluation, EPSG:6933 projected area summaries, Shannon-entropy uncertainty overlays, GeoJSON vector export, and review queue on Sen1Floods11.",
+  "candidate_bullets": [
+    "Built FloodAtlas on 114 Sen1Floods11 GeoTIFFs (0 spatial overlap); Compact U-Net hit 0.711 IoU vs 0.606 S1 baseline.",
+    "Implemented 256x256 tiled inference, Shannon uncertainty maps, EPSG:6933 km2 area summaries, and GeoJSON vector export.",
+    "Delivered FastAPI geo-viewer, JRC permanent-water FP audit, and idempotent review queue; 3/3 pytest & UI checks pass."
+  ],
+  "dataset": {
+    "name": "Sen1Floods11 v1.1 (Bounded Subset)",
+    "url": "https://github.com/cloudtostreet/Sen1Floods11",
+    "license_note": "Copernicus Sentinel-1 open data; Sen1Floods11 STAC metadata license='proprietary' (CVPRW 2020 research use); raw GeoTIFFs kept locally only.",
+    "subset_chips": 114,
+    "total_handlabeled_chips_in_release": 446,
+    "splits": {"train": 60, "validation": 24, "test": 30},
+    "event_overlap_count": 0,
+    "spatial_overlap_pairs": 0
+  },
+  "observed_test_metrics_cpu": {
+    "s1_threshold": {"iou": 0.6060, "dice": 0.7547, "precision": 0.8271, "recall": 0.6940, "perm_water_fp_rate": 0.1491, "mean_area_error_km2": 0.852, "p95_ms": 8.2},
+    "unet": {"iou": 0.7105, "dice": 0.8308, "precision": 0.8542, "recall": 0.8086, "perm_water_fp_rate": 0.4359, "mean_area_error_km2": 0.508, "p95_ms": 129.8},
+    "deeplab": {"iou": 0.0, "dice": 0.0, "precision": 0.0, "recall": 0.0, "perm_water_fp_rate": 0.0, "mean_area_error_km2": 2.992, "p95_ms": 101.4, "note": "Random-init MobileNetV3 collapsed under 4-epoch CPU constraint"}
+  },
+  "tests": {
+    "ruff": "exit 0",
+    "pytest": "exit 0 (3 passed / 3 total, 21.75s)",
+    "smoke_e2e": "exit 0 (17s, 0 browser console errors)"
+  },
+  "limitations": [
+    "Bounded 114-chip subset (30 held-out test chips across Bolivia and Spain), not full 446-chip benchmark.",
+    "Random-init DeepLabV3 collapsed under 4-epoch CPU training.",
+    "Research prototype only; not emergency dispatch or navigation."
+  ],
+  "ai_assistance_note": "AI-assisted development via Antigravity under user specification; all GeoTIFF ingestion, training, benchmarks, and Playwright UI tests verified locally."
+}
